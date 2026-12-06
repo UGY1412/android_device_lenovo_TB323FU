@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same six columns as landscape at the shared 474dp panel width. -->
+    <integer name="quick_settings_dual_shade_num_columns">5</integer>
+</resources>

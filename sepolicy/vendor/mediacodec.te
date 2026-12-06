@@ -1,0 +1,14 @@
+# P1-3: mediacodec 读 system 属性（permissive 下 denied）
+# AVC 样例：
+#   avc: denied { read } for comm="vEQimgTxrF_61" name="u:object_r:zygote_config_prop:s0"
+#       scontext=u:r:mediacodec:s0 tcontext=u:object_r:zygote_config_prop:s0 tclass=file
+#   avc: denied { read } for ... graphics_config_prop ...
+# 说明：LOS 侧 mediacodec（Codec2/视频编解码 HAL）需要读 zygote/graphics 配置属性；
+#       当前加载的策略组合里没有该 allow（stock 策略差异）。
+get_prop(mediacodec, zygote_config_prop)
+get_prop(mediacodec, graphics_config_prop)
+
+# TB323FU 2026-11-22: NEVERALLOW FIX. property types must NOT be granted via
+# raw `:file r_file_perms` (contains ioctl+lock+watch*, forbidden by
+# system/sepolicy/private/property.te:215 / public/property.te:353).
+# Use the AOSP `get_prop()` macro (= { getattr open read map }).

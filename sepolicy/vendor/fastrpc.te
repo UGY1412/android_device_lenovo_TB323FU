@@ -1,0 +1,15 @@
+# P1-3: fastrpc HAL 域访问 /sys/kernel/fastrpc 目录
+# 配套 genfs_contexts：目录已标为 vendor_sysfs_public
+# AVC 实际 perms：dir { read open }（不涉及 file 级，先给最小权限）
+
+allow hal_sensors_default vendor_sysfs_public:dir { open read };
+allow hal_camera_default vendor_sysfs_public:dir { open read };
+allow mediacodec vendor_sysfs_public:dir { open read };
+allow vendor_vppservice vendor_sysfs_public:dir { open read };
+
+# 若 enforcing 复测仍有 file 级 denied（读 /sys/kernel/fastrpc/<domain>/xxx），
+# 按实际 tclass/perms 追加（vendor_file_contexts 已把子文件标成 vendor_sysfs_public）：
+# allow hal_sensors_default vendor_sysfs_public:file r_file_perms;
+# allow hal_camera_default vendor_sysfs_public:file r_file_perms;
+# allow mediacodec vendor_sysfs_public:file r_file_perms;
+# allow vendor_vppservice vendor_sysfs_public:file r_file_perms;

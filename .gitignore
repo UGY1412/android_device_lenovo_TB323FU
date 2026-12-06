@@ -18,6 +18,10 @@ tmp/
 *.jks
 prebuilt/Image
 prebuilts/dtbo.img
+preinstall/*.apk
+preinstall/local.mk
+prebuilt/
+prebuilts/
 *.bak
 *.bak-*
 *.orig

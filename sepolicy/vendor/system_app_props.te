@@ -1,0 +1,29 @@
+# TB323FU vendor sepolicy: system_app props
+#
+# 背景（2026-11-09，P1-3 阶段）：真机出现过 AVC denied，system_app 读 vendor_default_prop：
+#   avc: denied { read } for comm="..." scontext=u:r:system_app:s0
+#       tcontext=u:object_r:vendor_default_prop:s0 tclass=file
+# 当时据此在本文件加了 `allow system_app vendor_default_prop:file r_file_perms;`。
+#
+# 2026-11-22 结论：**该 allow 不可能合法存在，已彻底移除（本文件现不含任何活动规则）。**
+#
+# 证据链（三次连续构建失败，一次比一次收窄）：
+#   1) 裸 `:file r_file_perms` 版本 → 违反 system/sepolicy/private/property.te:215
+#      `neverallow domain property_type (file (ioctl lock))`，因为 r_file_perms 含 ioctl+lock+watch*。
+#   2) 改用 AOSP 宏 `get_prop()`（= { getattr open read map }）→ 仍违反 public/property.te:353
+#      与 private/property.te:172：
+#        neverallow base_typeattr_243 vendor_default_prop
+#          (file (ioctl read write create setattr lock relabelfrom append unlink link rename
+#                 open watch watch_mount watch_sb watch_with_perm watch_reads))
+#      **注意 read 与 open 也在禁止之列**，所以对 `vendor_default_prop` 而言，
+#      连只读的 get_prop() 都不允许 —— 这个属性类型对 system_app 是整体不可访问的。
+#   3) 因此正确修法只有「不存在该 allow」：删除（本文件改为纯注释保留历史）。
+#
+# 若将来真机上再次出现 system_app 读 vendor_default_prop 的 AVC denied，正确方向不是加 allow，而是：
+#   a) 让 vendor 侧把该值通过合适的属性类型暴露（如 vendor_default_prop 应只由 vendor 域读取），或
+#   b) 给具体属性另立 label 并用 get_prop() 授予权限，或
+#   c) 由 vendor 提供对应接口/服务，而不是让 platform 域直接读 vendor 属性。
+#   **不要**直接恢复 `allow system_app vendor_default_prop:file ...`，构建会再次失败。
+#
+# 相关：mediacodec.te 里 zygote_config_prop / graphics_config_prop 用 get_prop() 是**合法**的
+# （那两个类型不在 property.te:172/353 的 neverallow 目标集合里），已验证 precompiled_sepolicy 通过。

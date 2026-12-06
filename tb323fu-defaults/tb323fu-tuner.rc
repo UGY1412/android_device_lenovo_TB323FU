@@ -1,0 +1,17 @@
+# TB323FU 内置能效调优服务
+# 以 root 运行，读取 Settings.Global（sm8850_tune_profile / sm8850_tune_therm），
+# 变化时立即写 cpufreq / kgsl；therm=high 时周期性重写上限以覆盖 thermal-engine 降档。
+# 不需要 Magisk 模块。
+service tb323fu-tuner /system/bin/tb323fu-tuner.sh
+    class main
+    user root
+    group root system
+    oneshot
+    disabled
+    seclabel u:r:su:s0
+
+on property:sys.boot_completed=1
+    start tb323fu-tuner
+
+on property:sys.boot_completed=0
+    stop tb323fu-tuner

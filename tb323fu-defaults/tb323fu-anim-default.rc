@@ -1,0 +1,3 @@
+# TB323FU: one-shot animation-scale default (1.227x). See tb323fu-anim-default.sh.
+on property:sys.boot_completed=1
+    exec -u root -- /system/bin/sh /system/etc/tb323fu-anim-default.sh

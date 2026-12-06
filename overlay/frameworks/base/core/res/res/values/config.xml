@@ -11,5 +11,137 @@
   packages/apps/Settings/src/com/android/settings/gestures/SystemNavigationPreferenceController.java).
 -->
 <resources>
+    <!-- Expose the native per-app aspect-ratio settings and fullscreen option on this tablet.
+         Settings and WindowManager both consume these capability resources. Per-app manifest,
+         DeviceConfig and policy checks remain in the original implementation. -->
+    <bool name="config_appCompatUserAppAspectRatioSettingsIsEnabled">true</bool>
+    <bool name="config_appCompatUserAppAspectRatioFullscreenIsEnabled">true</bool>
+
     <bool name="config_showNavigationBar">true</bool>
+
+    <!--
+      TB323FU 需求5（2026-11-12 下一轮）：固定方向 App 的 letterbox 容器宽高比。
+      AOSP 默认 0.0 -> 框架回退「显示宽高比」（3040/1904=1.5966），于是竖屏 App
+      在横屏下 appBounds 宽 = 1816/1.5966 ≈ 1137px（约 37% 屏宽，两侧大黑边）。
+      实测 1.18 时宽 = 1816/1.18 ≈ 1539px（≥50% 屏宽，居中，真机已验证）。
+      语义：取值 <= 1.0 会被框架忽略（MIN_FIXED_ORIENTATION_LETTERBOX_ASPECT_RATIO）。
+    -->
+    <!-- TB323FU 2026-11-24 (uifix6i): 用户反馈「打开图片只有中间一块」。实测该「中间一块」的
+         宽度只由本值决定：width = appBounds.height(1816) / aspect。
+           1.18 -> 1539px (50.6% 屏宽)  ← 原值
+           1.02 -> ~1780px (58.6% 屏宽) ← 现值（尽量放大）
+         框架下限 MIN_FIXED_ORIENTATION_LETTERBOX_ASPECT_RATIO = 1.0f（<=1.0 会被忽略，
+         AppCompatConfiguration.java:102），所以本机制最多只能到 ~1816px(60%)，
+         **无法真正铺满 3040**；要铺满只能裁剪/拉伸画面。 -->
+    <item name="config_fixedOrientationLetterboxAspectRatio" format="float" type="dimen">1.02</item>
+
+    <!--
+      TB323FU 需求6 兜底观感：当显示无法按 App 请求旋转而必须 letterbox 时，
+      让 App 窗口垂直居中（AOSP 默认 0.0 = 顶部贴边，即用户看到的「顶部横条+下方空白」）。
+    -->
+    <item name="config_letterboxVerticalPositionMultiplier" format="float" type="dimen">0.5</item>
+
+    <!--
+      TB323FU 需求4/5 美化：letterbox 背景使用「壁纸 + 54% 黑色 scrim + 38dp 模糊」(option 3)。
+      依赖 ro.surface_flinger.supports_background_blur=true；不支持时框架自动回退纯黑。
+    -->
+    <!-- TB323FU 2026-11-25 (uifix7): 用户要求「平行世界两侧的壁纸模糊加回来，跟后台（概览）
+         卡片的模糊保持一致」——即 letterbox 两侧要壁纸模糊，不要纯黑。
+         历史：uifix6f(2026-11-24) 曾因「打开图片/视频两侧变虚空」把它设为 0(纯黑)；
+         该抱怨的根因是固定竖屏看图页被 letterbox 压成 1780px 窄条，uifix7 已用
+         Tb323fuMediaViewerPolicy 让看图页铺满全屏(3040x1816)，故此处恢复 option 3：
+         壁纸 + 35% 黑 scrim + 30dp 模糊（半径与 Launcher 概览 max_depth_blur_radius 对齐）。
+         依赖 ro.surface_flinger.supports_background_blur=1；不支持时框架自动回退 option 0。 -->
+    <integer name="config_letterboxBackgroundType">3</integer>
+
+    <!-- TB323FU 2026-11-25 (uifix10): 桌面模式/小窗的标题栏太厚（占视线）。
+         DisplayLayout.captionBarHeight() 读的就是这个 dimen（48dp = 440dpi 下 132px），
+         压到 30dp ≈ 82px；配套 Shell 侧 freeform_decor_caption_height 42->32dp、
+         desktop_mode_pinned_header_height 48->32dp。 -->
+    <dimen name="desktop_view_default_large_header_height">30dp</dimen>
+    <dimen name="desktop_view_default_header_height">28dp</dimen>
+
+    <!-- Use the same wallpaper blur radius as Launcher overview
+         (max_depth_blur_radius_enhanced). Different radii made the wallpaper visibly
+         sharpen/darken when handing the task to recents, so both were lowered together
+         30dp -> 12dp on 2026-11-22 to cut Kawase blur passes (3 -> 1) during transitions. -->
+    <!-- TB323FU 2026-11-22: anim22 会话 P1 曾改为 12dp；本构建会话恢复 30dp。
+     理由：真机已验收的动画修复是在 30dp@440dpi≈83px 下取得的，12dp 未做真机验收；
+     完整备份见 /root/tb323fu-backups/config.xml.bak-20261122-blur，验收后可重新应用。 -->
+    <dimen name="config_letterboxBackgroundWallpaperBlurRadius">30dp</dimen>
+    <item name="config_letterboxBackgroundWallaperDarkScrimAlpha" format="float" type="dimen">0.35</item>
+
+    <!-- Keep the wallpaper at the existing app-state crop during Dock/overview.
+         These bounds affect WallpaperController's wallpaper scale only; task-card
+         transforms and native blur/depth animations keep their original values. -->
+    <item name="config_wallpaperMinScale" format="float" type="dimen">1.10</item>
+    <item name="config_wallpaperMaxScale" format="float" type="dimen">1.10</item>
+
+    <!-- TB323FU R-corner phase 2 (2026-11-14): letterboxed app corner. Physically the panel
+         corner is 55px (20dp @440dpi), matching rounded_corner_radius in this same overlay and
+         the vendor static RRO, so letterbox<->launcher/recents transitions do not morph between
+         different corner radii. (history: 48px -> 82px/30dp -> 55px/20dp.) -->
+    <integer name="config_letterboxActivityCornersRadius">20</integer>
+
+    <!-- TB323FU 需求（2026-11-13 用户反馈）：屏幕物理 R 角与系统圆角不一致。
+         真值：原厂 framework-res BASE 写 30dp(82.5px)，但被 vendor 静态 RRO
+         FrameworksResTarget_Vendor.apk(priority=500) 覆盖为 20dp=55px —— 原厂真机实际生效
+         55px。LOS 设备 overlay 原先缺失 -> 0dp，窗口不按物理圆角遮罩，出现 R 角缺口。
+         这里直接补齐 20dp(55px)（证据：super-backup-e/system_a.img 的 framework-res.apk 反编译
+         + vendor_b_full_stock.img 内 /overlay/FrameworksResTarget_Vendor.apk）。 -->
+    <!-- TB323FU 2026-11-17 (user item 13): make the navigation bar transparent for
+         windows that do not request a color (legacy / non edge-to-edge apps), so the gesture
+         handle sits over the app instead of an opaque black bar. PhoneWindow reads this bool
+         before falling back to navigation_bar_compatible (#ff000000). -->
+    <bool name="config_navBarDefaultTransparent">true</bool>
+
+    <!-- TB323FU 2026-11-17 (user item 12): stronger system haptics.
+         Default touch/haptic feedback intensity HIGH (3) and an overall stronger scale curve
+         (LOW 0.7 / MEDIUM 1.0 / HIGH 1.4) so keyguard unlock, touch, and wake feedback are
+         noticeably stronger while staying amplitude-controlled by the haptics HAL. -->
+    <integer name="config_defaultHapticFeedbackIntensity">3</integer>
+    <string-array name="config_vibrationIntensityScaleFactors" translatable="false">
+        <item>0.7</item>
+        <item>1.0</item>
+        <item>1.4</item>
+    </string-array>
+
+    <dimen name="rounded_corner_radius">20px</dimen>
+    <dimen name="rounded_corner_radius_top">20px</dimen>
+    <dimen name="rounded_corner_radius_bottom">20px</dimen>
+
+    <!-- ============ TB323FU 自动亮度 + 原厂色彩转换（来源：原厂 product RRO FrameworksResCommon_Sys.apk，2026-11-13） ============ -->
+    <bool name="config_automatic_brightness_available">true</bool>
+    <integer-array name="config_autoBrightnessLevels">
+        <item>10</item>
+        <item>30</item>
+        <item>60</item>
+        <item>100</item>
+        <item>150</item>
+        <item>210</item>
+        <item>255</item>
+    </integer-array>
+    <integer-array name="config_autoBrightnessLcdBacklightValues">
+        <item>10</item>
+        <item>20</item>
+        <item>40</item>
+        <item>70</item>
+        <item>110</item>
+        <item>160</item>
+        <item>200</item>
+        <item>255</item>
+    </integer-array>
+    <integer name="config_screenBrightnessSettingMinimum">1</integer>
+    <integer name="config_screenBrightnessDoze">17</integer>
+    <bool name="config_setColorTransformAccelerated">true</bool>
+
+    <!-- ===== TB323FU ZUI 原厂 RRO 第二批：环境显示/Doze 链路 + 色彩模式（2026-11-13） ===== -->
+    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
+    <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+    <bool name="config_dozeAlwaysOnEnabled">false</bool>
+    <integer-array name="config_availableColorModes">
+        <item>0</item>
+        <item>1</item>
+        <item>3</item>
+    </integer-array>
 </resources>

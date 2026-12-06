@@ -1,0 +1,5 @@
+# TB323FU uifix3 (2026-11-23): 震动兜底。
+# QTI 开环震动 HAL 在服务启动时读取 persist.vendor.disable.vibrator，
+# 因此必须在 post-fs-data（HAL 起来之前）纠正，boot_completed 之后再改无效。
+on post-fs-data
+    exec -- /system/bin/sh /system/etc/tb323fu-vib-default.sh

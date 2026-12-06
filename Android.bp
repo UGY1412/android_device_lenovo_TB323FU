@@ -18,3 +18,7 @@
 //     （先例的 device.mk 正是靠 soong_namespace + overlay 包一起工作的。）
 soong_namespace {
 }
+
+// TB323FU: 可选预装应用（TB323FU_Via / TB323FU_GameHub）的 android_app_import 定义
+// **不放在这里**——它们的 APK 是联想专有文件，不随仓库分发，缺失时会让 Soong 分析失败。
+// 需要预装时，按 preinstall/README.md 的说明把片段补回本文件并放入 preinstall/*.apk。

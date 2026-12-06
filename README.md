@@ -12,19 +12,26 @@ investigations that were required to make LineageOS boot on this device.
 
 中文说明见 [README.zh-CN.md](README.zh-CN.md)。
 
-## Status (2026-11-12)
+## Status (2026-12-05)
 
 | Item | Status |
 |---|---|
-| Build (LineageOS 24.0, `lineage_TB323FU-cp2a-userdebug`) | buildable, images verified |
-| First boot | boots to LineageOS home screen |
-| Reboot stability | 3/3 consecutive reboots passed (`sys.boot_completed=1`) |
+| Build (LineageOS 24.0, `lineage_TB323FU-cp2a-userdebug`) | builds `system` / `system_ext` / `product`; images verified |
+| Boot | boots to the LineageOS home screen on `_b`; `sys.boot_completed=1` |
+| Reboot stability | 3/3 consecutive reboots passed |
 | /data file-based encryption (FBE) | `ro.crypto.state=encrypted`, `type=file` |
+| Device features | parallel-world letterbox blur + overview hand-off, dual-app parallel world, CPU/thermal profiles, haptics, double-tap-to-wake, torch backend, taskbar / QS tuning — details in the build repo (`docs/13-FEATURES.md`) |
 | Hardware functions | partly unverified — see [04-HARDWARE-SUPPORT](docs/en/04-HARDWARE-SUPPORT.md) |
-| Current build state | debug/bring-up state (SELinux permissive, dm-verity off, test-keys, verbose boot logging) — see [04](docs/en/04-HARDWARE-SUPPORT.md) |
+| Build state | UNOFFICIAL; bring-up debug conveniences (permissive SELinux, verity off, test-keys) are documented per release in the build repo |
 
-This is a **porting base**, not a release ROM. Expect device-specific bugs and
-read the docs before flashing.
+This device tree is the **system-side minimal-replacement** port: only
+`system` / `system_ext` / `product` are built. `vendor`, `odm`,
+`vendor_dlkm`, `system_dlkm`, the boot chain (`boot` / `init_boot` /
+`vendor_boot`), `dtbo` and `recovery` stay as stock firmware.
+
+The **framework patch set**, build/packaging scripts and flashable releases
+live in [`UGY1412/TB323FU-lineageos-build`](https://github.com/UGY1412/TB323FU-lineageos-build).
+Read that repo's `docs/14-INSTALLER-PACKAGING.md` before flashing.
 
 ## Device
 
@@ -59,11 +66,18 @@ git clone https://github.com/UGY1412/android_device_lenovo_TB323FU device/lenovo
 #    edit extract-files.py paths, then:
 cd device/lenovo/TB323FU && ./extract-files.py /path/to/your/dump
 
-# 4) build
+# 4) extract the stock kernel image needed by the build (repo ships no binaries)
+bash tools/extract-stock-images.sh /path/to/your/boot.img
+#    optional: pass dtbo.img as the second argument for the flash package
+
+# 5) apply the framework patch set, then build
+#    (see https://github.com/UGY1412/TB323FU-lineageos-build)
 source build/envsetup.sh
 lunch lineage_TB323FU-cp2a-userdebug
-mka systemimage    # or `m bacon` once the product supports it
+m -j6 systemimage systemextimage productimage
 ```
+
+`m -j6` is deliberate: `-j12` / `-j18` OOM on 4 metalava JVMs (~3 GB each).
 
 The stock 6.12 GKI kernel is used (no kernel source is included in this
 repository; extract it from your own firmware). Build steps, caveats and

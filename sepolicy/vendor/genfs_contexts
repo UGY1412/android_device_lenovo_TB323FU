@@ -1,0 +1,14 @@
+# P1-3: /sys/kernel/fastrpc 目录缺少 SELinux 标签
+# AVC（permissive 下放行）：
+#   avc: denied { read } for comm="android.hardwar" name="fastrpc" dev="sysfs"
+#       scontext=u:r:hal_sensors_default:s0 tcontext=u:object_r:sysfs:s0 tclass=dir
+#   ... 同样出现在 hal_camera_default / vendor_vppservice / mediacodec（dir open/read）
+# 根因：stock vendor_file_contexts 只给 /sys/kernel/fastrpc/<domain>/<file> 打了
+#       vendor_sysfs_public 标签，目录本身没有 genfscon，落成 generic sysfs；
+#       HAL 域在 vendor 策略里没有 generic sysfs:dir 的 read/open 权限。
+# 修复：给目录打标签（genfscon 按 sysfs 挂载点相对路径；必须精确路径，无通配）。
+# 2026-11-22 停用：与 device/qcom/sepolicy_vndr/sm8850/generic/vendor/common/genfs_contexts:281
+# 重复（同一 genfscon sysfs /kernel/fastrpc u:object_r:vendor_sysfs_public:s0），
+# 会导致 checkpolicy: ERROR "duplicate entry for genfs entry (sysfs, /kernel/fastrpc)"。
+# 标签仍由 QCOM vndr 上游提供，功能不受影响。
+# genfscon sysfs /kernel/fastrpc u:object_r:vendor_sysfs_public:s0

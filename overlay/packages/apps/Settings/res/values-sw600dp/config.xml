@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Device overlay (TB323FU, 2026-11-13): Android 17 原生「通知与快捷设置」选择页
+         在 sw600dp 大屏默认隐藏（SettingsLib/res/values-sw600dp/config.xml:20 = false）。
+         用户明确要求入口可见，此处同 qualifier 覆盖为 true（DEVICE_PACKAGE_OVERLAYS 静态合并进 Settings.apk）。 -->
+    <bool name="config_useDualShadeSetting">true</bool>
+</resources>

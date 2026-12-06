@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TB323FU only. Shell resources are merged into SystemUI; all other products default false. -->
+<resources>
+    <bool name="config_enableStableWallpaperLetterboxBackdrop">true</bool>
+</resources>

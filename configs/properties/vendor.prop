@@ -181,12 +181,18 @@ bluetooth.profile.csip.set_coordinator.enabled=true
 bluetooth.profile.mcp.server.enabled=true
 bluetooth.profile.ccp.server.enabled=true
 bluetooth.profile.hap.client.enabled=true
+bluetooth.profile.hid.host.enabled=true
 persist.vendor.qcom.bluetooth.dualmode_transport_support=true
 persist.bluetooth.leaudio_offload.disabled=false
 ro.vendor.bluetooth.btconfigstore=false
 persist.vendor.qcom.bluetooth.fmd_header=8:02:01:06:18:16:AA:FE:40
 persist.vendor.qcom.bluetooth.fmd_config_info=80:0C:60:90:0F:00:00:14:01
 bluetooth.profile.asha.central.enabled=true
+
+# NOTE 2026-11-30: 上面的 hid.host 只是手工注入模块的对应项；蓝牙音频族
+# (a2dp.source / avrcp.target+controller / hfp.ag / hid.device / map.server / pbap.server)
+# 统一写在 device.mk 的 PRODUCT_PRODUCT_PROPERTIES（product 分区，加载优先级最高），
+# 不要在这里重复加——/vendor/build.prop 是原厂合并产物，重出会丢树外条目。
 bluetooth.core.le_audio.codec_extension_aidl.enabled=true
 persist.vendor.qcom.bluetooth.vsc_enabled=true
 persist.vendor.qcom.bluetooth.a2dp_offload_codec_extensibility=true

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tile backgrounds are clamped to min(w, h) / 2 in code, so square tiles are circles. -->
+    <dimen name="common_tile_default_active_tile_corner_radius">36dp</dimen>
+    <dimen name="common_tile_default_active_icon_corner_radius">24dp</dimen>
+
+    <!-- Smaller QS tiles/icons (user feedback: icons were too big). -->
+    <dimen name="common_tile_default_icon_size">24dp</dimen>
+    <dimen name="common_tile_default_large_tile_icon_size">22dp</dimen>
+    <dimen name="common_tile_default_start_padding">8dp</dimen>
+    <dimen name="common_tile_default_tile_height">64dp</dimen>
+    <dimen name="common_tile_default_toggle_target_size">48dp</dimen>
+</resources>

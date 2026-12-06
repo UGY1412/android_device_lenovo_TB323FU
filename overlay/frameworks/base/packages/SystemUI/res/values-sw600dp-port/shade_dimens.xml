@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Match the shared rotation-invariant Compose tablet width. -->
+    <dimen name="notification_shade_panel_width">400dp</dimen>
+    <dimen name="shade_panel_width">400dp</dimen>
+</resources>
