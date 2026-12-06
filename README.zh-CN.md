@@ -11,18 +11,25 @@ LineageOS 在本机启动所需的全部根因调查。
 
 英文说明见 [README.md](README.md)。
 
-## 当前状态（2026-11-12）
+## 当前状态（2026-12-05）
 
 | 项 | 状态 |
 |---|---|
-| 构建（LineageOS 24.0，`lineage_TB323FU-cp2a-userdebug`） | 可构建，镜像已校验 |
-| 首次开机 | 可进入 LineageOS 桌面 |
-| 重启稳定性 | 连续 3 次重启全部通过（`sys.boot_completed=1`） |
+| 构建（LineageOS 24.0，`lineage_TB323FU-cp2a-userdebug`） | 构建 `system` / `system_ext` / `product` 三镜像并通过 |
+| 开机 | `_b` 槽进入 LineageOS 桌面，`sys.boot_completed=1` |
+| 重启稳定性 | 连续 3 次重启全部通过 |
 | /data 文件级加密（FBE） | `ro.crypto.state=encrypted`、`type=file` |
+| 设备特性 | 平行世界虚化 + overview 交接、双 App 并行、能效/温控档位、触觉、双击唤醒、手电筒、任务栏/QS 调校（见构建仓 `docs/13-FEATURES.md`） |
 | 硬件功能 | 部分未验证，见 [04-HARDWARE-SUPPORT](docs/zh-CN/04-HARDWARE-SUPPORT.md) |
-| 当前构建形态 | 调试/bring-up 态（SELinux permissive、dm-verity off、test-keys、详细启动日志） |
+| 构建形态 | UNOFFICIAL；debug 便利项（permissive SELinux、verity off、test-keys）按版本说明记录 |
 
-这是**移植底座**，不是发布版 ROM；刷机前请先读文档。
+本设备树是**系统侧最小替换**形态：只构建 `system` / `system_ext` / `product`；
+`vendor`、`odm`、`vendor_dlkm`、`system_dlkm`、启动链（`boot`/`init_boot`/`vendor_boot`）、
+`dtbo` 与 `recovery` 全部保持原厂固件。
+
+**框架补丁、构建/打包脚本与可刷机发布包**在
+[`UGY1412/TB323FU-lineageos-build`](https://github.com/UGY1412/TB323FU-lineageos-build)，
+刷机前请读该仓 `docs/14-INSTALLER-PACKAGING.md`。
 
 ## 设备
 
